@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Check tracked files for credential hygiene
+        run: pnpm run security:secrets
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Audit dependency advisories
+        run: |
+          for attempt in 1 2 3; do
+            if pnpm run security:dependencies; then
+              exit 0
+            fi
+
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+
+            echo "Dependency advisory registry was unavailable; retrying audit."
+            sleep $((attempt * 15))
+          done
+      - name: Verify formatting, types, and tests
+        run: pnpm run verify
+      - name: Build the read-only API demo image
+        run: docker build --file infra/Dockerfile.api --tag keldavo-api-demo:ci .

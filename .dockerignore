@@ -1,0 +1,14 @@
+.git
+.github
+.atlas-local
+.env
+.env.*
+!*.env.example
+infra/cmc-demo.env
+node_modules
+**/dist
+coverage
+*.pem
+*.key
+*.p12
+*.pfx

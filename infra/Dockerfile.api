@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1.7
+
+FROM node:24-bookworm-slim AS build
+
+WORKDIR /workspace
+
+RUN corepack enable
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+
+# The lockfile is the dependency boundary. Populate a persistent BuildKit cache
+# before copying application source so ordinary code edits do not re-download the
+# full workspace dependency graph on every local demo rebuild.
+RUN --mount=type=cache,id=keldavo-pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm fetch --frozen-lockfile
+
+COPY apps ./apps
+COPY packages ./packages
+
+RUN --mount=type=cache,id=keldavo-pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm install --offline --frozen-lockfile
+RUN pnpm --recursive run build
+
+FROM node:24-bookworm-slim AS runtime
+
+WORKDIR /workspace
+
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3000
+
+COPY --from=build /workspace/node_modules ./node_modules
+COPY --from=build /workspace/package.json ./package.json
+COPY --from=build /workspace/apps/api ./apps/api
+COPY --from=build /workspace/packages ./packages
+
+EXPOSE 3000
+
+CMD ["node", "apps/api/dist/index.js"]

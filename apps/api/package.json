@@ -1,0 +1,32 @@
+{
+  "name": "@atlas/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit --project tsconfig.json"
+  },
+  "dependencies": {
+    "@atlas/binance-historical-candles": "workspace:*",
+    "@atlas/contracts": "workspace:*",
+    "@atlas/bitstamp-historical-candles": "workspace:*",
+    "@atlas/coinmarketcap-market-context": "workspace:*",
+    "@atlas/atlas-core-strategy": "workspace:*",
+    "@atlas/decision-engine": "workspace:*",
+    "@atlas/hyperliquid-historical-candles": "workspace:*",
+    "@atlas/market-data-research": "workspace:*",
+    "@atlas/post-trade-review": "workspace:*",
+    "@atlas/simulation-strategy": "workspace:*",
+    "@atlas/strategy-research-dataset": "workspace:*",
+    "@atlas/strategy-research-archive": "workspace:*",
+    "@atlas/strategy-research-replay": "workspace:*",
+    "fastify": "5.12.1"
+  },
+  "devDependencies": {
+    "tsx": "4.23.13"
+  }
+}

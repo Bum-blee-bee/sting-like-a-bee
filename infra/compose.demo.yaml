@@ -1,0 +1,25 @@
+name: keldavo-demo
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    ports:
+      - "${KELDAVO_DEMO_PORT:-3000}:3000"
+    volumes:
+      # Development-only local evidence ledger. The API has no browser write
+      # route; this mount lets its read-only audit display explicit local
+      # operator retention across container recreation.
+      - ../.atlas-local:/workspace/.atlas-local:ro
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      KELDAVO_PUBLIC_DEMO_ONLY: ${KELDAVO_PUBLIC_DEMO_ONLY:-false}
+      KELDAVO_TURNSTILE_SITE_KEY: ${KELDAVO_TURNSTILE_SITE_KEY:-}
+      KELDAVO_TURNSTILE_SECRET: ${KELDAVO_TURNSTILE_SECRET:-}
+      COINMARKETCAP_CONTEXT_ENABLED: ${COINMARKETCAP_CONTEXT_ENABLED:-false}
+      COINMARKETCAP_EVIDENCE_PROFILE: ${COINMARKETCAP_EVIDENCE_PROFILE:-}
+      COINMARKETCAP_API_KEY: ${COINMARKETCAP_API_KEY:-}
+      COINMARKETCAP_KEY_ROTATED_AT: ${COINMARKETCAP_KEY_ROTATED_AT:-}
+      COINMARKETCAP_CREDENTIAL_MAX_AGE_DAYS: ${COINMARKETCAP_CREDENTIAL_MAX_AGE_DAYS:-30}
