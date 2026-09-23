@@ -25,6 +25,17 @@ research repository and post-hackathon product work are deliberately excluded.
    every CMC endpoint to its source file, test and displayed product evidence.
 5. Run `pnpm run verify` and the Docker build described below.
 
+## Judge quick-start
+
+Trade Review has five temporary **Demo testing only** shortcuts across BTC,
+SOL, XRP and DOGE spot and perpetual markets. An optional second row contains
+three comparable SOL perpetual scenarios for exploring the private Journal.
+The prices and times come from public provider candles dated 18–21 September
+2026; the trade entries, exits, plans, amounts and leverage are illustrative,
+**not verified executions**. Every review and browser-only save requires an
+explicit human action. See the [scenario evidence register](docs/CMC_HACKATHON_DEMO_SCENARIOS.md)
+for the exact UTC anchors, source methods and retention caveat.
+
 ## Product flow
 
 ```text

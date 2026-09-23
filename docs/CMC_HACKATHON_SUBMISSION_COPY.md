@@ -68,12 +68,20 @@ selected automatically.
 2. Open **Evidence Canvas**. Point out the authenticated live-evidence label,
    24-hour visual comparison, then **Source & freshness**: source time, cache
    state and the collapsed reviewer details with the six endpoint references.
-3. Open **Trade review**. Use one of the five distinct testing scenarios and
-   show the bounded chart, declared levels and retrospective explanation.
+3. Open **Trade review**. Use one of the five market-backed testing scenarios
+   across BTC, SOL, XRP and DOGE spot/perpetual markets and show the bounded
+   chart, declared levels and retrospective explanation. Candle prices are
+   real provider observations; trade declarations are illustrative, not
+   verified fills. The optional second row contains three comparable SOL
+   perpetual examples for a longer Journal walkthrough.
 4. In **Evidence enrichment**, select one historical packet, label its role and
    add a short challenge note. Emphasise that every packet starts unattached.
 5. Open **Private journal** to show the label and note stored only in that
    browser, with no account data, exchange connection or trade execution.
+   For the optional comparison walkthrough, save SOL cases A, B and C
+   individually. The three-record median is descriptive, not a trading edge
+   or a decision-quality score. See the
+   [scenario evidence register](CMC_HACKATHON_DEMO_SCENARIOS.md).
 
 ## What makes it different
 

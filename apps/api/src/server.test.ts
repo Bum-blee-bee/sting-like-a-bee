@@ -448,7 +448,7 @@ describe("Atlas read-only API", () => {
     expect(formResponse.body).toContain("directionalResultFromReport");
     expect(formResponse.body).toContain("Paste a completed trade");
     expect(formResponse.body).toContain(
-      "Try five distinct completed examples without entering data.",
+      "Try five market-backed trade scenarios without entering data.",
     );
     expect(formResponse.body).toContain('id="load-guided-example"');
     expect(formResponse.body).toContain(
@@ -465,22 +465,23 @@ describe("Atlas read-only API", () => {
       expect(() => new Function(script)).not.toThrow();
     }
     expect(formResponse.body).toContain("Demo testing only");
-    expect(formResponse.body).toContain("BTC spot positive-long example");
+    expect(formResponse.body).toContain("BTC spot rising-long scenario");
     expect(formResponse.body).toContain(
-      "SOL 5× perpetual partial-short example",
+      "SOL comparison reversal-window scenario",
+    );
+    expect(formResponse.body).toContain("Explore Journal comparison");
+    expect(formResponse.body).toContain('data-test-scenario="doge-perp-long"');
+    expect(formResponse.body).toContain(
+      'data-test-scenario="xrp-perp-partial"',
     );
     expect(formResponse.body).toContain(
       'const priceFieldName = group.kind === "entry" ? "entry" + index + "Price"',
     );
     expect(formResponse.body).toContain(
-      'setFieldValue("entry2Price", "101.583")',
+      'setFieldValue("entry" + number + "Price", extra.price)',
     );
-    expect(formResponse.body).not.toContain(
-      'setFieldValue("entry2", "101.583")',
-    );
-    expect(formResponse.body).toContain(
-      "ETH 10× perpetual planned-long example",
-    );
+    expect(formResponse.body).toContain('"price":"1.42970"');
+    expect(formResponse.body).toContain("XRP perpetual partial-exit scenario");
     expect(formResponse.body).toContain("Chart structure v1 checks");
     expect(formResponse.body).toContain("Candle structure v1 reads");
     expect(formResponse.body).toContain("Fill detected fields");

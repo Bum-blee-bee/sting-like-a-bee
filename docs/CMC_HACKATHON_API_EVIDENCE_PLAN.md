@@ -69,16 +69,18 @@ any credential or raw request header.
    no request of its own, retains nothing beyond process memory and never
    labels a direction or forecast.
 4. **Guided post-trade review.** A separate review flow offers five temporary
-   **Demo testing only** scenarios across distinct BTC, ETH and SOL spot and
+   **Demo testing only** scenarios across BTC, SOL, XRP and DOGE spot and
    perpetual windows, without making a request until the user confirms one.
    They cover positive and negative outcomes, an averaged entry, a partial
-   exit and a recorded plan. The values are clearly
-   labelled illustrative declarations rather than verified executions. The user
-   still reviews every field, completes the human check and explicitly confirms
-   the declaration before Keldavo requests the bounded market window. The
-   shortcut will be removed from the production product. This demonstrates the
-   difference between an explainable historical review and a trading
-   instruction.
+   exit and a recorded plan. Entry and exit prices match public provider
+   candle opens from 18–21 September 2026, while the trade declarations remain
+   illustrative rather than verified executions. A collapsed optional row has
+   three same-scope SOL perpetual cases to demonstrate the Journal's
+   descriptive comparison after separate human saves, without suggesting a
+   statistical edge. The user still reviews every field, completes the human
+   check and explicitly confirms the declaration before Keldavo requests the
+   bounded market window. The shortcut will be removed from the production
+   product. See the [scenario evidence register](CMC_HACKATHON_DEMO_SCENARIOS.md).
 5. **Human-labelled historical enrichment.** After the provider-candle review
    is built, bounded historical CMC calls propose asset, global-regime, daily
    sentiment, CMC100 and clearly separated post-exit hindsight packets. Every

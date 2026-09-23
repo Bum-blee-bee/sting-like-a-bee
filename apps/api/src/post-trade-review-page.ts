@@ -1,3 +1,8 @@
+import {
+  POST_TRADE_DEMO_SCENARIOS,
+  type PostTradeDemoScenario,
+} from "./post-trade-demo-scenarios.js";
+
 export function renderPostTradeReviewFormPage(
   input: {
     readonly error?: string;
@@ -22,6 +27,20 @@ export function renderPostTradeReviewFormPage(
     turnstileSiteKey === undefined || turnstileSiteKey === ""
       ? ""
       : `<section class="human-check" aria-label="Human verification"><div><strong>Quick human check</strong><p>This helps protect public evidence requests from automated traffic. It does not inspect your trade details. After verification, the review opens with a clean address; declared fields are held only briefly to render it and are not added to the link.</p></div><div class="cf-turnstile" data-sitekey="${escapeHtml(turnstileSiteKey)}" data-action="post-trade-review" data-callback="keldavoTurnstileComplete" data-expired-callback="keldavoTurnstileExpired"></div><input type="hidden" name="turnstileToken" id="turnstile-token" required /></section>`;
+  const primaryScenarioButtons = POST_TRADE_DEMO_SCENARIOS.filter(
+    (scenario) => scenario.group === "primary",
+  )
+    .map(renderDemoScenarioButton)
+    .join("");
+  const comparisonScenarioButtons = POST_TRADE_DEMO_SCENARIOS.filter(
+    (scenario) => scenario.group === "comparison",
+  )
+    .map(renderDemoScenarioButton)
+    .join("");
+  const scenarioData = JSON.stringify(POST_TRADE_DEMO_SCENARIOS).replace(
+    /</g,
+    "\\u003c",
+  );
 
   return `<!doctype html>
 <html lang="en">
@@ -50,6 +69,11 @@ export function renderPostTradeReviewFormPage(
       .guided-button { flex: 0 0 auto; min-height: 44px; border: 1px solid #4cc88d; border-radius: 10px; padding: 0 14px; background: #dffbea; color: #06311e; font-size: 14px; }
       .guided-button:hover { background: #f0fff6; filter: none; }
       .test-scenario-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 15px; }
+      .test-scenario-grid.comparison-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .scenario-comparison { margin-top: 16px; border-top: 1px solid #24553e; padding-top: 14px; }
+      .scenario-comparison summary { color: #d9f8e7; font-size: 14px; font-weight: 800; cursor: pointer; }
+      .scenario-comparison summary:hover { color: #7ee3b3; }
+      .scenario-comparison p { margin-top: 8px; }
       .test-scenario { display: grid; min-height: 128px; align-content: start; gap: 7px; border: 1px solid #236c50; border-radius: 12px; padding: 14px; background: radial-gradient(circle at 100% 0, rgba(43, 180, 119, .13), transparent 52%), #06100b; color: #e8fff3; text-align: left; font: inherit; cursor: pointer; }
       .test-scenario:hover { border-color: #59d79c; background: radial-gradient(circle at 100% 0, rgba(43, 180, 119, .22), transparent 56%), #08160f; filter: none; }
       .test-scenario[data-example-outcome="negative"] { background: radial-gradient(circle at 100% 0, rgba(210, 87, 105, .12), transparent 52%), #10090a; border-color: #6b3440; }
@@ -141,8 +165,8 @@ export function renderPostTradeReviewFormPage(
       .level-action:hover { background: #0d3b26; filter: none; }
       .level-add { margin-top: 12px; }
       .error { margin: 0 0 18px; padding: 13px 15px; border: 1px solid #b95a67; border-radius: 12px; background: rgba(112, 24, 36, .28); color: #ffdce1; }
-      @media (max-width: 980px) { .test-scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      @media (max-width: 780px) { main { width: min(100% - 24px, 1120px); padding-top: 28px; } .guide, .grid, .trade-grid, .exit-grid, .amount-basis, .level-record, .exit-record, .test-scenario-grid { grid-template-columns: 1fr; } .form-header, .journal-header, .import-actions, .guided-walkthrough, .human-check { display: block; } .form-header p { margin-top: 8px; } form { padding: 18px; } .import-status, .guided-button, .human-check .cf-turnstile { margin-top: 12px; } }
+      @media (max-width: 980px) { .test-scenario-grid, .test-scenario-grid.comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 780px) { main { width: min(100% - 24px, 1120px); padding-top: 28px; } .guide, .grid, .trade-grid, .exit-grid, .amount-basis, .level-record, .exit-record, .test-scenario-grid, .test-scenario-grid.comparison-grid { grid-template-columns: 1fr; } .form-header, .journal-header, .import-actions, .guided-walkthrough, .human-check { display: block; } .form-header p { margin-top: 8px; } form { padding: 18px; } .import-status, .guided-button, .human-check .cf-turnstile { margin-top: 12px; } }
     </style>
   </head>
   <body>
@@ -156,14 +180,11 @@ export function renderPostTradeReviewFormPage(
         <article><span class="guide-index">03</span><h2>Add the missing context</h2><p>Label relevant market evidence and add the decision context only you know.</p></article>
       </section>
       <section class="guided-walkthrough" aria-label="Temporary testing scenarios">
-        <div><p class="eyebrow">Demo testing only</p><h2>Try five distinct completed examples without entering data.</h2><p>Each scenario uses a separate historical market window, asset or market type. Trade values are illustrative declarations, not verified executions. Choose one, review every field, then decide whether to build a read-only review. This panel will be removed from the production product.</p></div>
+        <div><p class="eyebrow">Demo testing only</p><h2>Try five market-backed trade scenarios without entering data.</h2><p>Entry and exit prices match public provider candle opens from 18–21 September 2026. The trades, plans, amounts and leverage are illustrative declarations, not verified executions. Choose one, review every field and explicitly confirm it before building a read-only review. Nothing is saved automatically. This shortcut will be removed from the production product.</p></div>
         <div class="test-scenario-grid">
-          <button class="test-scenario" id="load-guided-example" data-test-scenario="btc-spot-long" data-example-outcome="positive" type="button"><span>01 · BTC spot</span><strong>Positive BTC long</strong><small>10 minutes · one manual exit</small></button>
-          <button class="test-scenario" data-test-scenario="eth-spot-long" data-example-outcome="negative" type="button"><span>02 · ETH spot</span><strong>Three-hour losing long</strong><small>One cash entry · recorded loss</small></button>
-          <button class="test-scenario" data-test-scenario="sol-spot-average" data-example-outcome="positive" type="button"><span>03 · SOL spot</span><strong>Averaged long</strong><small>Two declared cash entries</small></button>
-          <button class="test-scenario" data-test-scenario="sol-perp-partial" data-example-outcome="negative" type="button"><span>04 · SOL perpetual · 5×</span><strong>Partial short exit</strong><small>Margin basis · 75 / 25 closes</small></button>
-          <button class="test-scenario" data-test-scenario="eth-perp-planned" data-example-outcome="positive" type="button"><span>05 · ETH perpetual · 10×</span><strong>One-day planned long</strong><small>Margin basis · plan recorded</small></button>
+          ${primaryScenarioButtons}
         </div>
+        <details class="scenario-comparison"><summary>Explore Journal comparison · three SOL perpetual cases</summary><p>Optional advanced test: review and save A, B and C individually in this browser. Their identical asset, market type and declared setup let the Journal show a descriptive median after three records. Their directions are also the same. This small, hand-picked sample is not evidence of an edge or a score of decision quality.</p><div class="test-scenario-grid comparison-grid">${comparisonScenarioButtons}</div></details>
       </section>
       ${error}
       <details class="import" id="paste-trade-import">
@@ -339,7 +360,7 @@ export function renderPostTradeReviewFormPage(
         const takeProfit = document.querySelector('input[name="takeProfit"]');
         const declaredLeverage = document.getElementById("declared-leverage");
         const declaredLeverageLabel = document.getElementById("declared-leverage-label");
-        const loadGuidedExample = document.getElementById("load-guided-example");
+        const testScenarioData = ${scenarioData};
         const testScenarioButtons = Array.from(document.querySelectorAll("[data-test-scenario]"));
         const declaration = form.querySelector('input[type="checkbox"][required]');
         const levelGroups = [
@@ -614,48 +635,28 @@ export function renderPostTradeReviewFormPage(
           entry.focus({ preventScroll: true });
         }
         function loadTestScenario(scenario) {
-          if (scenario === "btc-spot-long") {
-            loadScenarioBase({ provider: "BITSTAMP", asset: "BTC", direction: "LONG", setup: "CHART_STRUCTURE", entryLocal: "2026-09-13T00:55", entryPrice: "77227.59", entryAmountUsd: "250", exitLocal: "2026-09-13T01:05", exitPrice: "77243.81", stopLoss: "77180", takeProfit: "77260" });
-            finishScenarioLoad("BTC spot positive-long example");
-            return;
-          }
-          if (scenario === "eth-spot-long") {
-            loadScenarioBase({ provider: "BITSTAMP", asset: "ETH", direction: "LONG", setup: "CANDLE_STRUCTURE", entryLocal: "2026-09-12T19:00", entryPrice: "2531.10", entryAmountUsd: "180", exitLocal: "2026-09-12T22:00", exitPrice: "2519.07", stopLoss: "2515", takeProfit: "2538" });
-            finishScenarioLoad("ETH spot losing-long example");
-            return;
-          }
-          if (scenario === "sol-spot-average") {
-            loadScenarioBase({ provider: "BITSTAMP", asset: "SOL", direction: "LONG", setup: "EMA_BOUNCE", entryLocal: "2026-09-12T23:45", entryPrice: "101.498", entryAmountUsd: "50", exitLocal: "2026-09-13T01:15", exitPrice: "101.698", stopLoss: "101.42", takeProfit: "101.75" });
+          const input = testScenarioData.find((candidate) => candidate.id === scenario);
+          if (!input) return;
+          loadScenarioBase(input);
+          for (const [index, extra] of (input.additionalEntries || []).entries()) {
             addLevel(levelGroups[0]);
-            setFieldValue("entry2Local", "2026-09-13T00:35");
-            setFieldValue("entry2Price", "101.583");
-            setFieldValue("entry2AmountUsd", "75");
-            finishScenarioLoad("SOL spot averaged-long example");
-            return;
+            const number = index + 2;
+            setFieldValue("entry" + number + "Local", extra.local);
+            setFieldValue("entry" + number + "Price", extra.price);
+            setFieldValue("entry" + number + "AmountUsd", extra.amountUsd);
           }
-          if (scenario === "sol-perp-partial") {
-            loadScenarioBase({ provider: "HYPERLIQUID", asset: "SOL", direction: "SHORT", setup: "BREAKOUT_RETEST", entryLocal: "2026-09-13T01:00", entryPrice: "101.62", entryAmountMode: "MARGIN", entryAmountUsd: "20", exitLocal: "2026-09-13T01:15", exitPrice: "101.68", exitKind: "MANUAL", stopLoss: "101.82", takeProfit: "101.45", declaredLeverage: "5" });
-            exitSharePercent.value = "75";
+          exitSharePercent.value = input.firstExitSharePercent || "100";
+          for (const [index, extra] of (input.additionalExits || []).entries()) {
             addActualExit();
-            setFieldValue("exit2Local", "2026-09-13T01:40");
-            setFieldValue("exit2Price", "101.78");
-            setFieldValue("exit2SharePercent", "25");
-            setFieldValue("exit2Kind", "TAKE_PROFIT");
-            finishScenarioLoad("SOL 5× perpetual partial-short example");
-            return;
+            const number = index + 2;
+            setFieldValue("exit" + number + "Local", extra.local);
+            setFieldValue("exit" + number + "Price", extra.price);
+            setFieldValue("exit" + number + "SharePercent", extra.sharePercent);
+            setFieldValue("exit" + number + "Kind", extra.kind);
           }
-          if (scenario === "eth-perp-planned") {
-            loadScenarioBase({ provider: "HYPERLIQUID", asset: "ETH", direction: "LONG", setup: "SWING_TRADE", entryLocal: "2026-09-12T01:00", entryPrice: "2509.90", entryAmountMode: "MARGIN", entryAmountUsd: "15", exitLocal: "2026-09-13T01:00", exitPrice: "2525.40", stopLoss: "2488", takeProfit: "2530", declaredLeverage: "10" });
-            finishScenarioLoad("ETH 10× perpetual planned-long example");
-            return;
-          }
-          loadTestScenario("btc-spot-long");
+          finishScenarioLoad(input.name);
         }
-        loadGuidedExample.addEventListener("click", () => {
-          loadTestScenario("btc-spot-long");
-        });
         for (const button of testScenarioButtons) {
-          if (button === loadGuidedExample) continue;
           button.addEventListener("click", () => loadTestScenario(button.dataset.testScenario));
         }
         applyPastedTrade.addEventListener("click", () => {
@@ -941,6 +942,12 @@ export function renderPostTradeReviewFormPage(
     </script>
   </body>
 </html>`;
+}
+
+function renderDemoScenarioButton(scenario: PostTradeDemoScenario): string {
+  const firstCaseId =
+    scenario.id === "btc-spot-long" ? ' id="load-guided-example"' : "";
+  return `<button class="test-scenario"${firstCaseId} data-test-scenario="${escapeHtml(scenario.id)}" data-example-outcome="${scenario.outcome}" type="button"><span>${escapeHtml(scenario.number)} · ${escapeHtml(scenario.badge)}</span><strong>${escapeHtml(scenario.title)}</strong><small>${escapeHtml(scenario.detail)}</small></button>`;
 }
 
 function escapeHtml(value: string): string {

@@ -263,9 +263,9 @@ export function renderPostTradeJournalPage(): string {
           patternsElement.replaceChildren();
           const remaining = Math.max(0, 5 - entries.length);
           patternsElement.append(patternCard(
-            "Sample status",
+            "Whole-journal sample",
             entries.length === 0 ? "No records yet" : remaining === 0 ? "5+ saved records" : remaining + " more record" + (remaining === 1 ? "" : "s"),
-            remaining === 0 ? "Enough records to begin reading dashboard summaries carefully; they are still descriptive, not predictive." : "Keldavo waits for five completed records before treating the whole journal as a useful descriptive sample.",
+            remaining === 0 ? "A broader descriptive sample, still not predictive or a decision-quality score." : "Five records give the whole-journal summary more context. This is not a gate: each trade can be reviewed on its own, and three matching records can already form a comparable group.",
           ));
           const plans = entries.filter(declaredPlan).length;
           patternsElement.append(patternCard(
