@@ -628,6 +628,37 @@ describe("Keldavo post-trade review", () => {
     expect(assessment.facts.maximumAdversePriceMove).toBeCloseTo(6.3, 6);
   });
 
+  it("shows small ATR values without rounding them to zero and names a missing CMC100 benchmark", () => {
+    const { integrity: _integrity, ...source } = analyticsSnapshot();
+    const scaledSnapshot = sealHistoricalCandleSnapshot({
+      ...source,
+      candles: source.candles.map((item) => ({
+        ...item,
+        candle: {
+          ...item.candle,
+          open: String(Number(item.candle.open) / 1000),
+          high: String(Number(item.candle.high) / 1000),
+          low: String(Number(item.candle.low) / 1000),
+          close: String(Number(item.candle.close) / 1000),
+        },
+      })),
+    });
+    const html = renderKeldavoPostTradeReviewHtml({
+      review: review({
+        entry: { occurredAt: "2026-09-09T10:00:00.000Z", price: 0.1 },
+        exit: { occurredAt: "2026-09-09T10:10:00.000Z", price: 0.104 },
+        plan: { stopLoss: 0.098 },
+      }),
+      snapshot: scaledSnapshot,
+    });
+
+    expect(html).toMatch(
+      /ATR14 of 0\.\d+ from closed pre-entry source candles/,
+    );
+    expect(html).not.toContain("ATR14 of 0 from closed pre-entry");
+    expect(html).toContain("No historical CMC100 benchmark was available");
+  });
+
   it("renders market evidence as an explicit human selection instead of an automatic conclusion", () => {
     const html = renderKeldavoPostTradeReviewHtml({
       review: review(),

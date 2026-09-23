@@ -1172,7 +1172,7 @@ function renderPerformanceAnalytics(
       analyticCard(
         "Realized move / ATR14",
         `${signed(analytics.realizedMoveInAtr14)} ATR`,
-        `Directional entry-to-exit movement normalized by an ATR14 of ${formatPrice(analytics.atr14)} from closed pre-entry source candles.`,
+        `Directional entry-to-exit movement normalized by an ATR14 of ${formatSmallMeasurement(analytics.atr14)} from closed pre-entry source candles.`,
       ),
     );
   }
@@ -1208,7 +1208,7 @@ function renderPerformanceAnalytics(
       analyticCard(
         "Broad market comparison",
         "Not attached",
-        "No authenticated historical broad-market packet was available for this completed review. No current market data was substituted.",
+        "No historical CMC100 benchmark was available for this trade window. Other market-context candidates, when available, are shown separately above; current data was not substituted.",
       ),
     );
   }
@@ -1645,6 +1645,11 @@ function formatPrice(value: number, decimals = 2): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: decimals,
   });
+}
+
+function formatSmallMeasurement(value: number): string {
+  if (value === 0 || Math.abs(value) >= 0.01) return formatPrice(value);
+  return value.toLocaleString("en-US", { maximumSignificantDigits: 3 });
 }
 
 function formatPercent(value: number | undefined): string {
